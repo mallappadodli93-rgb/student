@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card error-card">
+    <p class="error-code">500</p>
+    <h2>Something Went Wrong</h2>
+    <p class="card-meta">
+        An unexpected server error occurred. Please try again or return to the dashboard.
+    </p>
+    <a class="btn btn-surface" href="{{ url_for('index') }}">Back to Dashboard</a>
+</section>
+{% endblock %}

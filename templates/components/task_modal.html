@@ -1,0 +1,69 @@
+{# Reusable Task Create / Edit Modal #}
+<div class="modal-backdrop" id="taskModalBackdrop" hidden aria-hidden="true">
+    <div class="modal-dialog card" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title" id="taskModalTitle">Add New Task</h2>
+                <p class="modal-subtitle">Schedule your study task without overlapping existing slots.</p>
+            </div>
+            <button type="button" class="modal-close" id="taskModalClose" aria-label="Close modal">&times;</button>
+        </div>
+
+        <form id="taskForm" class="task-form" novalidate>
+            <input type="hidden" id="taskIdField" value="">
+
+            <div class="form-alert" id="taskFormError" role="alert" hidden></div>
+
+            <div class="form-grid">
+                <div class="form-field form-field-full">
+                    <label for="taskTitleField">Task Title <span class="required-mark">*</span></label>
+                    <input type="text" id="taskTitleField" name="title" maxlength="140" required placeholder="e.g., Revise Linear Algebra Chapter 4">
+                </div>
+
+                <div class="form-field">
+                    <label for="taskSubjectField">Subject Name <span class="required-mark">*</span></label>
+                    <input type="text" id="taskSubjectField" name="subject" maxlength="80" required placeholder="e.g., Mathematics">
+                </div>
+
+                <div class="form-field">
+                    <label for="taskPriorityField">Priority <span class="required-mark">*</span></label>
+                    <select id="taskPriorityField" name="priority" required>
+                        <option value="High">High</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="taskDateField">Task Date <span class="required-mark">*</span></label>
+                    <input type="date" id="taskDateField" name="task_date" value="{{ today_iso | default(dashboard.today_iso if dashboard is defined else '') }}" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="taskDeadlineField">Deadline (Optional)</label>
+                    <input type="date" id="taskDeadlineField" name="deadline">
+                </div>
+
+                <div class="form-field">
+                    <label for="taskStartTimeField">Start Time <span class="required-mark">*</span></label>
+                    <input type="time" id="taskStartTimeField" name="start_time" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="taskEndTimeField">End Time <span class="required-mark">*</span></label>
+                    <input type="time" id="taskEndTimeField" name="end_time" required>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="taskDescriptionField">Description</label>
+                    <textarea id="taskDescriptionField" name="description" rows="3" maxlength="1000" placeholder="Add study notes, topics to cover, or key deliverables..."></textarea>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="taskModalCancel">Cancel</button>
+                <button type="submit" class="btn btn-surface" id="taskSubmitBtn">Save Task</button>
+            </div>
+        </form>
+    </div>
+</div>

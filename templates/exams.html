@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="intro-with-art">
+        <img
+            class="intro-illustration"
+            src="{{ url_for('static', filename='images/edu-clock-calendar-3d.jpg') }}"
+            alt="3D graduation cap and exam preparation"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/graduation-exams.svg') }}';"
+        >
+        <div class="page-intro-text">
+            <h2 class="page-intro-title">Exam Preparation</h2>
+            <p class="page-intro-subtitle">
+                Track exam countdowns, manage syllabus topics, monitor completion percentage, and generate non-overlapping revision timetables.
+            </p>
+        </div>
+    </div>
+    <a href="{{ url_for('academics.revisions_page') }}" class="btn btn-secondary">Open Revision Manager</a>
+</section>
+
+<div id="examsFeedback" class="form-alert" hidden></div>
+
+<section class="card animate-in">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Add Examination</h3>
+            <p class="card-subheading">Exam dates automatically appear in countdowns and deadline reminders</p>
+        </div>
+    </div>
+    <form id="addExamForm" class="inline-form-grid" novalidate>
+        <div class="form-field">
+            <label for="examTitleInput">Exam Title</label>
+            <input type="text" id="examTitleInput" placeholder="e.g., End Semester Exam" required>
+        </div>
+        <div class="form-field">
+            <label for="examSubjectInput">Subject</label>
+            <input type="text" id="examSubjectInput" placeholder="e.g., DSA" required>
+        </div>
+        <div class="form-field">
+            <label for="examDateInput">Exam Date</label>
+            <input type="date" id="examDateInput" value="{{ today_iso }}" required>
+        </div>
+        <div class="form-field">
+            <label for="examTimeInput">Exam Time</label>
+            <input type="time" id="examTimeInput" value="09:00" required>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-surface">Add Exam</button>
+        </div>
+    </form>
+</section>
+
+<section id="examsListContainer" class="academics-stack animate-in"></section>
+
+<script type="application/json" id="initialExamsData">{{ exams | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/academics.js') }}"></script>
+{% endblock %}

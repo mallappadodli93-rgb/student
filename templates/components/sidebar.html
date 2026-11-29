@@ -1,0 +1,55 @@
+{% from "components/macros.html" import sidebar_item %}
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+<aside class="sidebar" id="appSidebar" aria-label="Primary Navigation">
+    <div class="sidebar-top">
+        <div class="sidebar-header">
+            <a class="brand" href="{{ url_for('index') }}">
+                <img class="brand-logo" src="{{ url_for('static', filename='images/logo.svg') }}" alt="Smart Student Buddy">
+                <div>
+                    <span class="brand-title">Smart Student Buddy</span>
+                    <span class="brand-subtitle">Productivity Workspace</span>
+                </div>
+            </a>
+            <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close navigation">&times;</button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Modules">
+            <p class="nav-section-label">Workspace</p>
+            <ul class="nav-list">
+                {{ sidebar_item("Dashboard", "dashboard", endpoint="index") }}
+                {{ sidebar_item("My Tasks", "tasks", endpoint="tasks.tasks_page") }}
+                {{ sidebar_item("Smart Timetable", "timetable", endpoint="timetable.timetable_page") }}
+                {{ sidebar_item("Focus Room", "focus", endpoint="focus.focus_page") }}
+                {{ sidebar_item("Break Manager", "breaks", endpoint="focus.breaks_page") }}
+                {{ sidebar_item("Notifications", "notifications", endpoint="notifications.notifications_page") }}
+            </ul>
+
+            <p class="nav-section-label">Academics &amp; Insights</p>
+            <ul class="nav-list">
+                {{ sidebar_item("Study Analytics", "analytics", endpoint="analytics.analytics_page") }}
+                {{ sidebar_item("Achievements", "achievements", endpoint="motivation.motivation_page") }}
+                {{ sidebar_item("AI Assistant", "ai", endpoint="ai.ai_page") }}
+                {{ sidebar_item("Exam Preparation", "exams", endpoint="academics.exams_page") }}
+                {{ sidebar_item("Revision Manager", "revisions", endpoint="academics.revisions_page") }}
+                {{ sidebar_item("Assignments", "assignments", endpoint="academics.assignments_page") }}
+                {{ sidebar_item("Attendance", "attendance", endpoint="academics.attendance_page") }}
+                {{ sidebar_item("Notes", "notes", endpoint="academics.notes_page") }}
+            </ul>
+
+            <p class="nav-section-label">System</p>
+            <ul class="nav-list">
+                {{ sidebar_item("Settings", "settings", endpoint="settings_page") }}
+            </ul>
+        </nav>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="status-dot-row">
+            <span class="status-dot {% if db_ok is not defined or db_ok %}online{% else %}offline{% endif %}"></span>
+            <span>{{ "SQLite Connected" if (db_ok is not defined or db_ok) else "Database Check" }}</span>
+        </div>
+        <p class="sidebar-footer-note">All modules connected to SQLite.</p>
+    </div>
+</aside>

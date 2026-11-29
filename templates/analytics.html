@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import stat_card %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="page-intro-text">
+        <h2 class="page-intro-title">Study Time Analytics</h2>
+        <p class="page-intro-subtitle">
+            Real-time Daily, Weekly, Monthly, and Subject reports calculated directly from your SQLite study sessions, breaks, and tasks.
+        </p>
+    </div>
+    <div class="date-nav-group">
+        <button type="button" class="btn-icon" id="analyticsPrevDayBtn">&larr; Prev Day</button>
+        <button type="button" class="btn-icon" id="analyticsTodayBtn">Today</button>
+        <button type="button" class="btn-icon" id="analyticsNextDayBtn">Next Day &rarr;</button>
+        <input type="date" id="analyticsDateInput" value="{{ analytics.selected_date }}" aria-label="Filter analytics by date">
+        <button type="button" class="btn btn-secondary btn-sm" id="analyticsRefreshBtn">Refresh</button>
+    </div>
+</section>
+
+<!-- DAILY REPORT -->
+<section class="analytics-section animate-in" aria-label="Daily Report">
+    <div class="section-banner-head">
+        <div>
+            <h3 class="section-title">Daily Report</h3>
+            <p class="card-subheading" id="dailyReportDateLabel">{{ analytics.daily.date_label }}</p>
+        </div>
+        <span class="status-pill status-pill-info" id="dailyProductivityPill">{{ analytics.daily.productivity_pct }}% Productivity</span>
+    </div>
+
+    <div class="stats-grid">
+        {{ stat_card(
+            title="Total Study Time",
+            value=analytics.daily.total_study_formatted,
+            meta=analytics.daily.total_study_hours ~ " hrs active focus time",
+            icon_name="focus",
+            tone="primary",
+            value_id="dailyStudyTimeVal"
+        ) }}
+        {{ stat_card(
+            title="Total Break Time",
+            value=analytics.daily.total_break_formatted,
+            meta=analytics.daily.total_break_hours ~ " hrs completed breaks",
+            icon_name="breaks",
+            tone="accent",
+            value_id="dailyBreakTimeVal"
+        ) }}
+        {{ stat_card(
+            title="Completed Tasks",
+            value=analytics.daily.completed_tasks,
+            meta="Tasks finished on selected date",
+            icon_name="tasks",
+            tone="success",
+            value_id="dailyCompletedVal"
+        ) }}
+        {{ stat_card(
+            title="Pending Tasks",
+            value=analytics.daily.pending_tasks,
+            meta="Tasks remaining on selected date",
+            icon_name="assignments",
+            tone="warning",
+            value_id="dailyPendingVal"
+        ) }}
+    </div>
+
+    <div class="dashboard-main-grid" style="margin-top: 1rem;">
+        <article class="card">
+            <div class="card-header">
+                <div>
+                    <h4 class="card-heading">Daily Subject-Wise Study Hours</h4>
+                    <p class="card-subheading">Active study sessions recorded on {{ analytics.daily.date }}</p>
+                </div>
+            </div>
+            <div id="dailySubjectsContainer" class="history-list"></div>
+        </article>
+
+        <article class="card">
+            <div class="card-header">
+                <div>
+                    <h4 class="card-heading">Daily Productivity Percentage</h4>
+                    <p class="card-subheading">Completed tasks &divide; Total tasks &times; 100</p>
+                </div>
+                <span class="progress-percent-badge" id="dailyProdBadge">{{ analytics.daily.productivity_pct }}%</span>
+            </div>
+            <div class="progress-meter-wrap">
+                <div class="progress-track">
+                    <div class="progress-fill" id="dailyProdBar" style="width: {{ analytics.daily.productivity_pct }}%;"></div>
+                </div>
+                <div class="progress-scale">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+            <p class="card-meta" id="dailyProdFormulaText">
+                {{ analytics.daily.completed_tasks }} completed out of {{ analytics.daily.total_tasks }} total task(s) on this date.
+            </p>
+        </article>
+    </div>
+</section>
+
+<!-- WEEKLY REPORT -->
+<section class="analytics-section animate-in" aria-label="Weekly Report">
+    <div class="section-banner-head">
+        <div>
+            <h3 class="section-title">Weekly Report (Monday &ndash; Sunday)</h3>
+            <p class="card-subheading" id="weeklyRangeLabel">{{ analytics.weekly.week_label }}</p>
+        </div>
+        <span class="status-pill" id="weeklyTasksPill">{{ analytics.weekly.completed_tasks }} / {{ analytics.weekly.total_tasks }} tasks completed</span>
+    </div>
+
+    <div class="stats-grid analytics-weekly-grid">
+        {{ stat_card(
+            title="Weekly Total Study",
+            value=analytics.weekly.total_study_formatted,
+            meta=analytics.weekly.total_study_hours ~ " hrs (Mon–Sun)",
+            icon_name="focus",
+            tone="primary",
+            value_id="weeklyTotalVal"
+        ) }}
+        {{ stat_card(
+            title="Daily Average (÷ 7)",
+            value=analytics.weekly.average_daily_formatted,
+            meta=analytics.weekly.average_daily_hours ~ " hrs/day across 7 days",
+            icon_name="analytics",
+            tone="accent",
+            value_id="weeklyAvgVal"
+        ) }}
+        {{ stat_card(
+            title="Weekly Completed Tasks",
+            value=analytics.weekly.completed_tasks,
+            meta="Out of " ~ analytics.weekly.total_tasks ~ " scheduled this week",
+            icon_name="tasks",
+            tone="success",
+            value_id="weeklyCompletedVal"
+        ) }}
+        {{ stat_card(
+            title="Planned vs Actual",
+            value=analytics.weekly.planned_vs_actual_pct ~ "%",
+            meta="Actual " ~ analytics.weekly.total_study_formatted ~ " vs Planned " ~ analytics.weekly.planned_formatted,
+            icon_name="timetable",
+            tone="warning",
+            value_id="weeklyPlannedCompareVal"
+        ) }}
+    </div>
+
+    <div class="dashboard-main-grid" style="margin-top: 1rem;">
+        <article class="card chart-card">
+            <div class="card-header">
+                <div>
+                    <h4 class="card-heading">Weekly Study Bar Chart (Actual vs Planned)</h4>
+                    <p class="card-subheading">Hours studied each day compared against scheduled task hours</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="weeklyAnalyticsChart" aria-label="Weekly actual vs planned study hours bar chart"></canvas>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card-header">
+                <div>
+                    <h4 class="card-heading">Weekly Highlights</h4>
+                    <p class="card-subheading">Peak &amp; lowest activity days and target comparison</p>
+                </div>
+            </div>
+            <div class="progress-breakdown">
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Best Productive Day</span>
+                    <span class="breakdown-value text-success" id="weeklyBestDayVal">{{ analytics.weekly.best_day_label }}</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Least Productive Day</span>
+                    <span class="breakdown-value" id="weeklyLeastDayVal">{{ analytics.weekly.least_day_label }}</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Planned Study Time</span>
+                    <span class="breakdown-value" id="weeklyPlannedTimeVal">{{ analytics.weekly.planned_formatted }}</span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Actual Study Time</span>
+                    <span class="breakdown-value" id="weeklyActualTimeVal">{{ analytics.weekly.total_study_formatted }}</span>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- MONTHLY REPORT -->
+<section class="analytics-section animate-in" aria-label="Monthly Report">
+    <div class="section-banner-head">
+        <div>
+            <h3 class="section-title">Monthly Report</h3>
+            <p class="card-subheading" id="monthlyLabel">{{ analytics.monthly.month_label }}</p>
+        </div>
+        <span class="status-pill status-pill-info" id="monthlyComparePill">{{ analytics.monthly.comparison_label }}</span>
+    </div>
+
+    <div class="stats-grid tasks-summary-grid">
+        {{ stat_card(
+            title="Total Monthly Study",
+            value=analytics.monthly.total_study_formatted,
+            meta=analytics.monthly.total_study_hours ~ " hrs in " ~ analytics.monthly.month_label,
+            icon_name="focus",
+            tone="primary",
+            value_id="monthlyTotalVal"
+        ) }}
+        {{ stat_card(
+            title="Monthly Daily Average",
+            value=analytics.monthly.average_daily_formatted,
+            meta="Averaged across " ~ analytics.monthly.days_in_month ~ " days",
+            icon_name="analytics",
+            tone="accent",
+            value_id="monthlyAvgVal"
+        ) }}
+        {{ stat_card(
+            title="Best Study Day",
+            value=analytics.monthly.best_day_label,
+            meta="Previous month: " ~ analytics.monthly.prev_month_formatted,
+            icon_name="tasks",
+            tone="success",
+            value_id="monthlyBestDayVal"
+        ) }}
+    </div>
+
+    <article class="card chart-card" style="margin-top: 1rem;">
+        <div class="card-header">
+            <div>
+                <h4 class="card-heading">Monthly Productivity Graph</h4>
+                <p class="card-subheading">Daily active study hours across the selected month</p>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="monthlyAnalyticsChart" aria-label="Monthly daily study hours line chart"></canvas>
+        </div>
+    </article>
+</section>
+
+<!-- SUBJECT ANALYSIS -->
+<section class="analytics-section animate-in" aria-label="Subject Analysis">
+    <div class="section-banner-head">
+        <div>
+            <h3 class="section-title">Subject Analysis</h3>
+            <p class="card-subheading" id="subjectScopeLabel">{{ analytics.subject_analysis.scope_label }}</p>
+        </div>
+        <div class="subject-visual-strip" aria-hidden="true">
+            <span class="subject-visual-chip"><img src="{{ url_for('static', filename='images/subjects/java.svg') }}" alt="" onerror="this.style.display='none'"><span>Java</span></span>
+            <span class="subject-visual-chip"><img src="{{ url_for('static', filename='images/subjects/python.svg') }}" alt="" onerror="this.style.display='none'"><span>Python</span></span>
+            <span class="subject-visual-chip"><img src="{{ url_for('static', filename='images/subjects/dsa.svg') }}" alt="" onerror="this.style.display='none'"><span>DSA</span></span>
+            <span class="subject-visual-chip"><img src="{{ url_for('static', filename='images/subjects/os.svg') }}" alt="" onerror="this.style.display='none'"><span>OS</span></span>
+            <span class="subject-visual-chip"><img src="{{ url_for('static', filename='images/subjects/coding.svg') }}" alt="" onerror="this.style.display='none'"><span>Other</span></span>
+        </div>
+        <div class="form-field" style="min-width: 180px;">
+            <select id="subjectScopeSelect" aria-label="Subject analysis time scope">
+                <option value="day" {% if analytics.subject_analysis.scope == 'day' %}selected{% endif %}>Selected Day</option>
+                <option value="week" {% if analytics.subject_analysis.scope == 'week' %}selected{% endif %}>Selected Week</option>
+                <option value="month" {% if analytics.subject_analysis.scope == 'month' %}selected{% endif %}>Selected Month</option>
+                <option value="all" {% if analytics.subject_analysis.scope == 'all' %}selected{% endif %}>All Recorded Sessions</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="subject-buckets-grid" id="subjectBucketsGrid"></div>
+
+    <div class="dashboard-main-grid" style="margin-top: 1rem;">
+        <article class="card chart-card">
+            <div class="card-header">
+                <div>
+                    <h4 class="card-heading">Subject Time Distribution</h4>
+                    <p class="card-subheading">Java, Python, DSA, OS, and Other subjects</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="subjectAnalysisChart" aria-label="Subject time distribution chart"></canvas>
+            </div>
+        </article>
+
+        <article class="card">
+            <div class="card-header">
+                <div>
+                    <h4 class="card-heading">Detailed Subject Breakdown</h4>
+                    <p class="card-subheading">Exact study time recorded per subject name</p>
+                </div>
+            </div>
+            <div id="rawSubjectsContainer" class="history-list"></div>
+        </article>
+    </div>
+</section>
+
+<script type="application/json" id="initialAnalyticsData">{{ analytics | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

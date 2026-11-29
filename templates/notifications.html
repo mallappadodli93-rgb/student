@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="page-intro-text">
+        <h2 class="page-intro-title">Notifications &amp; Reliable Reminders</h2>
+        <p class="page-intro-subtitle">
+            Manage browser permissions, custom alarm sounds, vibration, repeated reminders, missed-task alerts, break reminders, and exam/assignment deadlines.
+        </p>
+    </div>
+    <div class="intro-actions-row">
+        <button type="button" class="btn btn-secondary" id="requestNotifPermBtn">Enable Browser Notifications</button>
+        <button type="button" class="btn btn-surface" id="unlockAudioTestBtn">Unlock &amp; Test Sound</button>
+    </div>
+</section>
+
+<div id="notifPageFeedback" class="form-alert" hidden></div>
+
+<!-- Device & Browser Capabilities -->
+<section class="stats-grid animate-in" aria-label="Notification System Status">
+    <article class="card stat-card">
+        <div class="stat-card-top">
+            <span class="stat-title">Browser Permission</span>
+        </div>
+        <p class="stat-value" id="notifPermStatus">Checking...</p>
+        <p class="stat-meta">Web Notifications API status</p>
+    </article>
+
+    <article class="card stat-card">
+        <div class="stat-card-top">
+            <span class="stat-title">Service Worker (PWA)</span>
+        </div>
+        <p class="stat-value" id="swRegStatus">Checking...</p>
+        <p class="stat-meta">Powers PWA notification actions</p>
+    </article>
+
+    <article class="card stat-card">
+        <div class="stat-card-top">
+            <span class="stat-title">Audio Alerts</span>
+        </div>
+        <p class="stat-value" id="audioUnlockStatus">Needs Interaction</p>
+        <p class="stat-meta">Click any button or Test Sound to unlock</p>
+    </article>
+
+    <article class="card stat-card">
+        <div class="stat-card-top">
+            <span class="stat-title">Vibration API</span>
+        </div>
+        <p class="stat-value" id="vibrationCapStatus">Checking...</p>
+        <p class="stat-meta">Haptic alerts on compatible devices</p>
+    </article>
+</section>
+
+<!-- Honest Limitations Disclosure -->
+<section class="card limitations-card animate-in" aria-label="Browser Background Limitations">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Background &amp; Closed-Tab Behavior (Honest Limitations)</h3>
+            <p class="card-subheading">What works automatically and what browsers restrict without a remote Push Server</p>
+        </div>
+        <span class="status-pill status-pill-info">Transparency</span>
+    </div>
+    <ul class="limitations-list">
+        <li><strong>Open or Background Tab:</strong> Polling, Web Notifications, Service Worker alerts, vibration, and alarm repeats run automatically and are deduplicated in SQLite across all open tabs.</li>
+        <li><strong>Audio Autoplay Rules:</strong> Browsers block audio until you interact with the page (e.g. clicking <em>Unlock &amp; Test Sound</em> or starting a session).</li>
+        <li><strong>Completely Closed Browser/Tab:</strong> Without a remote cloud Web Push server (VAPID), local browsers stop JavaScript timers when every tab is closed. When you reopen Smart Student Buddy, it immediately checks SQLite and surfaces any missed tasks or approaching deadlines.</li>
+    </ul>
+</section>
+
+<section class="dashboard-split-grid">
+    <!-- Customization Settings Form -->
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Sound &amp; Reminder Settings</h3>
+                <p class="card-subheading">Saved permanently in SQLite</p>
+            </div>
+        </div>
+
+        <form id="notifSettingsForm" class="settings-form" novalidate>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="settingSoundType">Notification Sound</label>
+                    <select id="settingSoundType">
+                        <option value="chime" {% if notif_state.settings.sound_type == 'chime' %}selected{% endif %}>Gentle Chime</option>
+                        <option value="bell" {% if notif_state.settings.sound_type == 'bell' %}selected{% endif %}>Bell Alert</option>
+                        <option value="alarm" {% if notif_state.settings.sound_type == 'alarm' %}selected{% endif %}>Alarm Pulse</option>
+                        <option value="soft" {% if notif_state.settings.sound_type == 'soft' %}selected{% endif %}>Soft Ping</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="settingRepeatMins">Alarm Repeat Interval (mins)</label>
+                    <select id="settingRepeatMins">
+                        {% for mins in [1, 2, 5, 10] %}
+                            <option value="{{ mins }}" {% if notif_state.settings.repeat_interval_minutes == mins %}selected{% endif %}>Every {{ mins }} min</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="settingTaskLeadMins">Notify Before Task Starts</label>
+                    <select id="settingTaskLeadMins">
+                        <option value="0" {% if notif_state.settings.lead_minutes_before_task == 0 %}selected{% endif %}>At start time (0 min)</option>
+                        <option value="5" {% if notif_state.settings.lead_minutes_before_task == 5 %}selected{% endif %}>5 min before</option>
+                        <option value="10" {% if notif_state.settings.lead_minutes_before_task == 10 %}selected{% endif %}>10 min before</option>
+                        <option value="15" {% if notif_state.settings.lead_minutes_before_task == 15 %}selected{% endif %}>15 min before</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="settingDeadlineHours">Exam/Assignment Lead Time</label>
+                    <select id="settingDeadlineHours">
+                        <option value="1" {% if notif_state.settings.deadline_lead_hours == 1 %}selected{% endif %}>1 hour before</option>
+                        <option value="6" {% if notif_state.settings.deadline_lead_hours == 6 %}selected{% endif %}>6 hours before</option>
+                        <option value="24" {% if notif_state.settings.deadline_lead_hours == 24 %}selected{% endif %}>24 hours before</option>
+                        <option value="48" {% if notif_state.settings.deadline_lead_hours == 48 %}selected{% endif %}>48 hours before</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="settings-toggles">
+                <label class="checkbox-inline"><input type="checkbox" id="settingSoundEnabled" {% if notif_state.settings.sound_enabled %}checked{% endif %}> Play notification sound</label>
+                <label class="checkbox-inline"><input type="checkbox" id="settingVibrationEnabled" {% if notif_state.settings.vibration_enabled %}checked{% endif %}> Vibrate on compatible devices</label>
+                <label class="checkbox-inline"><input type="checkbox" id="settingBrowserEnabled" {% if notif_state.settings.browser_notifications_enabled %}checked{% endif %}> Send browser / PWA notifications</label>
+                <label class="checkbox-inline"><input type="checkbox" id="settingAlarmRepeat" {% if notif_state.settings.alarm_repeat_enabled %}checked{% endif %}> Repeat alarm reminders until handled</label>
+                <label class="checkbox-inline"><input type="checkbox" id="settingMissedAlerts" {% if notif_state.settings.missed_task_alerts %}checked{% endif %}> Missed-task alerts</label>
+                <label class="checkbox-inline"><input type="checkbox" id="settingBreakAlerts" {% if notif_state.settings.break_alerts %}checked{% endif %}> Break completion reminders</label>
+                <label class="checkbox-inline"><input type="checkbox" id="settingDeadlineAlerts" {% if notif_state.settings.deadline_alerts %}checked{% endif %}> Exam &amp; assignment deadline reminders</label>
+            </div>
+
+            <div class="settings-actions">
+                <button type="button" class="btn btn-secondary" id="previewSelectedSoundBtn">Preview Sound</button>
+                <button type="submit" class="btn btn-surface" id="saveNotifSettingsBtn">Save Settings</button>
+            </div>
+        </form>
+    </article>
+
+    <!-- Exam & Assignment Deadlines -->
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Exam &amp; Assignment Deadlines</h3>
+                <p class="card-subheading">Receive automatic reminders before due dates</p>
+            </div>
+        </div>
+
+        <form id="deadlineForm" class="deadline-form" novalidate>
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="dlKindInput">Type</label>
+                    <select id="dlKindInput">
+                        <option value="Exam">Exam</option>
+                        <option value="Assignment">Assignment</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="dlSubjectInput">Subject</label>
+                    <input type="text" id="dlSubjectInput" placeholder="e.g., Operating Systems" required>
+                </div>
+                <div class="form-field form-field-full">
+                    <label for="dlTitleInput">Title</label>
+                    <input type="text" id="dlTitleInput" placeholder="e.g., Midterm Exam or Lab 3 Submission" required>
+                </div>
+                <div class="form-field">
+                    <label for="dlDateInput">Due Date</label>
+                    <input type="date" id="dlDateInput" value="{{ today_iso }}" required>
+                </div>
+                <div class="form-field">
+                    <label for="dlTimeInput">Due Time</label>
+                    <input type="time" id="dlTimeInput" value="23:59" required>
+                </div>
+            </div>
+            <div class="settings-actions">
+                <button type="submit" class="btn btn-surface">Add Deadline</button>
+            </div>
+        </form>
+
+        <div id="deadlinesListContainer" class="history-list" style="margin-top: 1rem;"></div>
+    </article>
+</section>
+
+<!-- Active Reminders & Notification History -->
+<section class="dashboard-split-grid">
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Active Reminders</h3>
+                <p class="card-subheading">Start Task, Snooze 5 minutes, or Mark as Completed</p>
+            </div>
+            <span class="status-pill status-pill-warning" id="activeAlertsCount">{{ notif_state.active_alerts | length }}</span>
+        </div>
+        <div id="activeAlertsContainer" class="history-list"></div>
+    </article>
+
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Notification Log</h3>
+                <p class="card-subheading">Deduplicated history stored in SQLite</p>
+            </div>
+            <span class="status-pill" id="historyAlertsCount">{{ notif_state.history | length }}</span>
+        </div>
+        <div id="notifHistoryContainer" class="history-list"></div>
+    </article>
+</section>
+
+<script type="application/json" id="initialNotifState">{{ notif_state | tojson }}</script>
+<script type="application/json" id="initialDeadlinesData">{{ deadlines | tojson }}</script>
+{% endblock %}

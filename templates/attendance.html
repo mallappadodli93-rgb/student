@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="intro-with-art">
+        <img
+            class="intro-illustration"
+            src="{{ url_for('static', filename='images/edu-clock-calendar-3d.jpg') }}"
+            alt="3D class schedule and attendance"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/timetable-illustration.svg') }}';"
+        >
+        <div class="page-intro-text">
+            <h2 class="page-intro-title">Attendance Manager</h2>
+            <p class="page-intro-subtitle">
+                Track subject-wise attendance, calculate exact percentages, and receive automatic warnings when attendance drops below your target.
+            </p>
+        </div>
+    </div>
+</section>
+
+<div id="attendanceFeedback" class="form-alert" hidden></div>
+
+<section class="card animate-in">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Add Subject</h3>
+            <p class="card-subheading">Set each subject's minimum attendance target (default 75%)</p>
+        </div>
+    </div>
+    <form id="addAttendanceSubjectForm" class="inline-form-grid" novalidate>
+        <div class="form-field">
+            <label for="attSubjectName">Subject Name</label>
+            <input type="text" id="attSubjectName" placeholder="e.g., Operating Systems" required>
+        </div>
+        <div class="form-field">
+            <label for="attMinPct">Minimum Target (%)</label>
+            <input type="number" id="attMinPct" min="1" max="100" step="1" value="75" required>
+        </div>
+        <div class="form-field">
+            <label for="attDefaultDate">Default Date for Logs</label>
+            <input type="date" id="attDefaultDate" value="{{ today_iso }}">
+        </div>
+        <div>
+            <button type="submit" class="btn btn-surface">Add Subject</button>
+        </div>
+    </form>
+</section>
+
+<section id="attendanceSubjectsContainer" class="academics-grid animate-in"></section>
+
+<script type="application/json" id="initialAttendanceData">{{ subjects | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/academics.js') }}"></script>
+{% endblock %}

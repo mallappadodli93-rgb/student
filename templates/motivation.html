@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import stat_card %}
+
+{% block content %}
+<section class="welcome-card animate-in" aria-label="Motivational Message">
+    <div class="welcome-content">
+        <div class="welcome-eyebrow">
+            <span class="eyebrow-badge">Student Motivation &amp; Productivity</span>
+            <span class="welcome-date" id="motStreakPill">
+                {{ motivation.streak.current }}-Day Streak &middot; {{ motivation.points.total }} pts
+            </span>
+        </div>
+        <h2 class="welcome-title" id="motHeadline">{{ motivation.motivational.headline }}</h2>
+        <p class="welcome-subtitle" id="motMessage">{{ motivation.motivational.message }}</p>
+    </div>
+    <div class="welcome-actions">
+        <img
+            class="hero-illustration"
+            src="{{ url_for('static', filename='images/edu-motivation-success.jpg') }}"
+            alt="Productivity trophy and achievement stars"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/productivity-trophy.svg') }}';"
+        >
+    </div>
+</section>
+
+<div id="motivationFeedback" class="form-alert" hidden></div>
+
+<section class="stats-grid animate-in" aria-label="Points, Streak, Goals and Badges">
+    {{ stat_card(
+        title="Total Points",
+        value=motivation.points.total ~ " pts",
+        meta="Tasks, revisions, consistency & goals",
+        icon_name="ai",
+        tone="primary",
+        value_id="motPointsVal"
+    ) }}
+    {{ stat_card(
+        title="Daily Study Streak",
+        value=motivation.streak.current ~ " day(s)",
+        meta="Longest streak: " ~ motivation.streak.longest ~ " day(s)",
+        icon_name="focus",
+        tone="warning",
+        value_id="motStreakVal"
+    ) }}
+    {{ stat_card(
+        title="Weekly Goals Met",
+        value=motivation.goals.goals_met_count ~ " / 3",
+        meta="Hours, tasks & consistent days",
+        icon_name="tasks",
+        tone="success",
+        value_id="motGoalsMetVal"
+    ) }}
+    {{ stat_card(
+        title="Achievement Badges",
+        value=motivation.unlocked_count ~ " / " ~ motivation.total_badges,
+        meta="Balanced across habits & outcomes",
+        icon_name="exams",
+        tone="accent",
+        value_id="motBadgesVal"
+    ) }}
+</section>
+
+<section class="dashboard-split-grid">
+    <!-- Weekly Study Goals -->
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Weekly Study Goals</h3>
+                <p class="card-subheading">Track personal targets across hours, completed tasks, and consistent days</p>
+            </div>
+        </div>
+
+        <div class="goals-progress-stack" id="goalsProgressContainer"></div>
+
+        <form id="goalsForm" class="form-grid" style="margin-top: 1rem;" novalidate>
+            <div class="form-field">
+                <label for="goalHoursInput">Weekly Study Hours Goal</label>
+                <input type="number" id="goalHoursInput" min="1" max="80" step="0.5" value="{{ motivation.goals.weekly_study_hours_goal }}">
+            </div>
+            <div class="form-field">
+                <label for="goalTasksInput">Weekly Tasks Goal</label>
+                <input type="number" id="goalTasksInput" min="1" max="200" step="1" value="{{ motivation.goals.weekly_tasks_goal }}">
+            </div>
+            <div class="form-field">
+                <label for="goalDaysInput">Active Days / Week Goal</label>
+                <input type="number" id="goalDaysInput" min="1" max="7" step="1" value="{{ motivation.goals.weekly_active_days_goal }}">
+            </div>
+            <div class="form-field">
+                <label for="goalDisplayName">Your Display Name</label>
+                <input type="text" id="goalDisplayName" maxlength="40" value="{{ motivation.goals.display_name }}">
+            </div>
+            <div class="form-field form-field-full">
+                <label class="checkbox-inline">
+                    <input type="checkbox" id="goalLeaderboardToggle" {% if motivation.goals.leaderboard_enabled %}checked{% endif %}>
+                    <span>Enable optional Friends Leaderboard</span>
+                </label>
+            </div>
+            <div class="form-field form-field-full" style="align-items: flex-end;">
+                <button type="submit" class="btn btn-surface">Save Goals &amp; Preferences</button>
+            </div>
+        </form>
+    </article>
+
+    <!-- Points Breakdown & Personal Study Records -->
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Personal Study Records &amp; Points</h3>
+                <p class="card-subheading">Rewarding task completion, consistency, and personal milestones</p>
+            </div>
+        </div>
+
+        <div class="progress-breakdown" id="recordsContainer"></div>
+    </article>
+</section>
+
+<!-- Achievement Badges -->
+<section class="card animate-in" aria-label="Achievement Badges">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Achievement Badges</h3>
+            <p class="card-subheading">Earned through task completion, consistency streaks, revisions, and healthy balance</p>
+        </div>
+    </div>
+    <div class="badges-full-grid" id="badgesFullGrid"></div>
+</section>
+
+<!-- Weekly Productivity Comparison & Monthly Progress Report -->
+<section class="dashboard-split-grid">
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Weekly Productivity Comparison</h3>
+                <p class="card-subheading" id="weeklyCompSubtitle">{{ motivation.weekly_comparison.this_week_label }} vs {{ motivation.weekly_comparison.last_week_label }}</p>
+            </div>
+        </div>
+        <div class="progress-breakdown" id="weeklyComparisonBody"></div>
+    </article>
+
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Monthly Progress Report</h3>
+                <p class="card-subheading" id="monthlyReportSubtitle">{{ motivation.monthly_report.month_label }}</p>
+            </div>
+        </div>
+        <div class="progress-breakdown" id="monthlyReportBody"></div>
+    </article>
+</section>
+
+<!-- Optional Friends Leaderboard -->
+<section class="card animate-in" id="friendsLeaderboardCard" {% if not motivation.goals.leaderboard_enabled %}hidden{% endif %}>
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Friends Leaderboard (Optional)</h3>
+            <p class="card-subheading">Compare balanced productivity points, streaks, and completed tasks</p>
+        </div>
+        <span class="status-pill status-pill-info">Opted In</span>
+    </div>
+
+    <form id="addFriendForm" class="inline-form-grid" style="margin-bottom: 1rem;" novalidate>
+        <div class="form-field">
+            <label for="friendNameInput">Friend Name</label>
+            <input type="text" id="friendNameInput" placeholder="e.g., Alex" required>
+        </div>
+        <div class="form-field">
+            <label for="friendPointsInput">Points</label>
+            <input type="number" id="friendPointsInput" min="0" value="120" required>
+        </div>
+        <div class="form-field">
+            <label for="friendStreakInput">Streak (Days)</label>
+            <input type="number" id="friendStreakInput" min="0" value="3" required>
+        </div>
+        <div class="form-field">
+            <label for="friendTasksInput">Completed Tasks</label>
+            <input type="number" id="friendTasksInput" min="0" value="5" required>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-surface">Add Friend</button>
+        </div>
+    </form>
+
+    <div id="leaderboardListContainer" class="history-list"></div>
+</section>
+
+<script type="application/json" id="initialMotivationData">{{ motivation | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/motivation.js') }}"></script>
+{% endblock %}

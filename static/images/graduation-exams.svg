@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" fill="none" role="img" aria-label="Graduation cap and exam preparation illustration">
+  <rect x="8" y="8" width="164" height="104" rx="18" fill="#4F46E5" fill-opacity="0.12" stroke="#818CF8" stroke-opacity="0.3"/>
+  <!-- Graduation Cap -->
+  <path d="M90 24L34 48L90 72L146 48L90 24Z" fill="#4F46E5"/>
+  <path d="M56 58V80C56 89 71 96 90 96C109 96 124 89 124 80V58L90 72L56 58Z" fill="#312E81"/>
+  <path d="M138 51V76" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="138" cy="80" r="5" fill="#FBBF24"/>
+  <circle cx="42" cy="82" r="6" fill="#34D399" fill-opacity="0.8"/>
+</svg>

@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import stat_card, empty_state, nav_icon %}
+
+{% block content %}
+<section class="welcome-card animate-in" aria-label="Welcome Overview">
+    <div class="welcome-content">
+        <div class="welcome-eyebrow">
+            <span class="eyebrow-badge">Student Dashboard</span>
+            <span class="welcome-date" id="welcomeDateDisplay">{{ current_date | default("") }}</span>
+        </div>
+        {% set raw_name = (dashboard.motivation.goals.display_name | default('') | trim) if dashboard.motivation is defined and dashboard.motivation.goals is defined else '' %}
+        {% set greeting_name = raw_name if (raw_name and raw_name | lower != 'you') else 'Student' %}
+        <h2 class="welcome-title" id="welcomeGreeting">Welcome back, {{ greeting_name }}! Ready to make today productive?</h2>
+        <p class="welcome-subtitle">
+            Stay organized with your daily study hours, tasks, timetable, and academic progress in one place.
+        </p>
+    </div>
+    <div class="welcome-actions welcome-visual-group">
+        <img
+            class="hero-illustration"
+            src="{{ url_for('static', filename='images/hero-student-laptop.jpg') }}"
+            alt="Student studying with laptop and books"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/hero-studying.svg') }}';"
+        >
+        <button
+            type="button"
+            class="btn btn-primary"
+            id="quickAddTaskBtn"
+            data-default-date="{{ dashboard.today_iso }}"
+        >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Quick Add Task</span>
+        </button>
+    </div>
+</section>
+
+<section class="stats-grid" aria-label="Key Productivity Metrics">
+    {{ stat_card(
+        title="Today's Study Hours",
+        value=dashboard.today_study_hours ~ " hrs",
+        meta=dashboard.study_hours_meta,
+        icon_name="focus",
+        tone="primary"
+    ) }}
+
+    {{ stat_card(
+        title="Completed Tasks",
+        value=dashboard.completed_tasks,
+        meta=dashboard.completed_tasks_meta,
+        icon_name="tasks",
+        tone="success"
+    ) }}
+
+    {{ stat_card(
+        title="Pending Tasks",
+        value=dashboard.pending_tasks,
+        meta=dashboard.pending_tasks_meta,
+        icon_name="assignments",
+        tone="warning"
+    ) }}
+
+    {{ stat_card(
+        title="Study Progress",
+        value=dashboard.study_progress_pct ~ "%",
+        meta=dashboard.progress_meta,
+        icon_name="analytics",
+        tone="accent"
+    ) }}
+</section>
+
+<section class="dashboard-main-grid">
+    <article class="card chart-card animate-in">
+        <div class="card-header">
+            <div class="card-header-with-thumb">
+                <img
+                    class="section-thumb"
+                    src="{{ url_for('static', filename='images/edu-books-coding.jpg') }}"
+                    alt="Books, coding, and weekly study"
+                    onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/books-notes.svg') }}';"
+                >
+                <div>
+                    <h3 class="card-heading">Weekly Study Hours</h3>
+                    <p class="card-subheading">{{ dashboard.weekly_summary }}</p>
+                </div>
+            </div>
+            <span id="chartStatusBadge" class="status-pill status-pill-info">Mon &ndash; Sun</span>
+        </div>
+        <div class="chart-container">
+            <canvas id="weeklyStudyChart" aria-label="Weekly study hours bar chart"></canvas>
+        </div>
+    </article>
+
+    <article class="card progress-card animate-in">
+        <div class="card-header">
+            <div class="card-header-with-thumb">
+                <img
+                    class="section-thumb"
+                    src="{{ url_for('static', filename='images/edu-ai-learning.jpg') }}"
+                    alt="AI learning and study progress"
+                    onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/ai-learning.svg') }}';"
+                >
+                <div>
+                    <h3 class="card-heading">Study Progress Overview</h3>
+                    <p class="card-subheading">Daily &amp; weekly target completion</p>
+                </div>
+            </div>
+            <span class="progress-percent-badge">{{ dashboard.study_progress_pct }}%</span>
+        </div>
+
+        <div class="progress-meter-wrap" role="progressbar" aria-valuenow="{{ dashboard.study_progress_pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Study progress percentage">
+            <div class="progress-track">
+                <div class="progress-fill" data-progress="{{ dashboard.study_progress_pct }}" style="width: {{ dashboard.study_progress_pct }}%;"></div>
+            </div>
+            <div class="progress-scale">
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
+            </div>
+        </div>
+
+        <div class="progress-breakdown">
+            <div class="breakdown-row">
+                <span class="breakdown-label">Daily Study Goal</span>
+                <span class="breakdown-value">{{ dashboard.today_study_hours }} / {{ dashboard.daily_goal_hours }} hrs</span>
+            </div>
+            <div class="breakdown-row">
+                <span class="breakdown-label">Tasks Completed</span>
+                <span class="breakdown-value">{{ dashboard.completed_tasks }} / {{ dashboard.total_tasks }}</span>
+            </div>
+            <div class="breakdown-row">
+                <span class="breakdown-label">Database Status</span>
+                <span class="breakdown-value {% if db_ok %}text-success{% else %}text-danger{% endif %}">
+                    {{ "Connected" if db_ok else "Check Needed" }}
+                </span>
+            </div>
+        </div>
+
+        <div class="subject-visual-strip" aria-label="Study Tracks">
+            <span class="subject-visual-chip">
+                <img src="{{ url_for('static', filename='images/subjects/java.svg') }}" alt="" onerror="this.style.display='none'">
+                <span>Java</span>
+            </span>
+            <span class="subject-visual-chip">
+                <img src="{{ url_for('static', filename='images/subjects/python.svg') }}" alt="" onerror="this.style.display='none'">
+                <span>Python</span>
+            </span>
+            <span class="subject-visual-chip">
+                <img src="{{ url_for('static', filename='images/subjects/dsa.svg') }}" alt="" onerror="this.style.display='none'">
+                <span>DSA</span>
+            </span>
+            <span class="subject-visual-chip">
+                <img src="{{ url_for('static', filename='images/subjects/os.svg') }}" alt="" onerror="this.style.display='none'">
+                <span>OS</span>
+            </span>
+            <span class="subject-visual-chip">
+                <img src="{{ url_for('static', filename='images/subjects/coding.svg') }}" alt="" onerror="this.style.display='none'">
+                <span>Coding</span>
+            </span>
+        </div>
+    </article>
+</section>
+
+<section class="dashboard-split-grid">
+    <article class="card list-card animate-in">
+        <div class="card-header">
+            <div class="card-header-with-thumb">
+                <img
+                    class="section-thumb"
+                    src="{{ url_for('static', filename='images/books-notes.svg') }}"
+                    alt="Books and upcoming tasks"
+                    onerror="this.style.display='none'"
+                >
+                <div>
+                    <h3 class="card-heading">Upcoming Tasks</h3>
+                    <p class="card-subheading">Next scheduled deadlines &amp; pending items</p>
+                </div>
+            </div>
+            <a class="status-pill status-pill-link" href="{{ url_for('tasks.tasks_page') }}">Manage All</a>
+        </div>
+
+        {% if dashboard.upcoming_tasks %}
+            <ul class="item-list">
+                {% for task in dashboard.upcoming_tasks %}
+                    <li class="item-row">
+                        <div class="item-row-left">
+                            <button
+                                type="button"
+                                class="task-check-btn dashboard-toggle-btn"
+                                data-dashboard-toggle-id="{{ task.id }}"
+                                title="Mark task as completed"
+                                aria-label="Mark {{ task.title }} as completed"
+                            >
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </button>
+                            <div class="item-main">
+                                <span class="item-title">{{ task.title }}</span>
+                                <span class="item-meta">
+                                    {{ task.subject }} &middot; {{ task.task_date }} ({{ task.start_time }}&ndash;{{ task.end_time }})
+                                    {% if task.deadline %} &middot; Due {{ task.deadline }}{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        <span class="priority-badge priority-{{ task.priority | lower }}">{{ task.priority }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            {{ empty_state(
+                title="No upcoming tasks yet",
+                description="Use Quick Add Task or open My Tasks to schedule upcoming study tasks.",
+                icon_name="tasks"
+            ) }}
+        {% endif %}
+    </article>
+
+    <article class="card list-card animate-in">
+        <div class="card-header">
+            <div class="card-header-with-thumb">
+                <img
+                    class="section-thumb"
+                    src="{{ url_for('static', filename='images/edu-clock-calendar-3d.jpg') }}"
+                    alt="Today's study timetable"
+                    onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/timetable-illustration.svg') }}';"
+                >
+                <div>
+                    <h3 class="card-heading">Today's Timetable</h3>
+                    <p class="card-subheading">Chronological schedule for {{ dashboard.today_iso }}</p>
+                </div>
+            </div>
+            <a class="status-pill status-pill-link" href="{{ url_for('timetable.timetable_page') }}">Open Timetable</a>
+        </div>
+
+        {% if dashboard.today_timetable %}
+            <ul class="timetable-list">
+                {% for slot in dashboard.today_timetable %}
+                    <li class="timetable-row {% if slot.is_completed %}is-completed{% endif %} {% if slot.item_type == 'break' %}timetable-row-break{% endif %}">
+                        <span class="timetable-time">{{ slot.start_time }}&ndash;{{ slot.end_time }}</span>
+                        <div class="item-main">
+                            <span class="item-title">{{ slot.title }}</span>
+                            <span class="item-meta">
+                                {% if slot.item_type == 'break' %}
+                                    Reserved Study Break
+                                {% else %}
+                                    {{ slot.subject }} &middot; {{ slot.priority }} priority
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% if slot.item_type == 'break' %}
+                            <span class="status-pill">Break</span>
+                        {% else %}
+                            <span class="priority-badge priority-{{ slot.priority | lower }}">{{ slot.priority }}</span>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            {{ empty_state(
+                title="No timetable blocks for today",
+                description="Tasks scheduled for today will appear here in chronological order.",
+                icon_name="timetable"
+            ) }}
+        {% endif %}
+    </article>
+</section>
+
+<!-- Achievements, Streak & Motivation Summary on Dashboard -->
+<section class="card dashboard-achievements-card animate-in" aria-label="Achievements and Daily Streak">
+    <div class="card-header">
+        <div class="card-header-with-thumb">
+            <img
+                class="section-thumb"
+                src="{{ url_for('static', filename='images/edu-motivation-success.jpg') }}"
+                alt="Motivation and student success"
+                onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/productivity-trophy.svg') }}';"
+            >
+            <div>
+                <h3 class="card-heading">Achievements, Streak &amp; Weekly Goals</h3>
+                <p class="card-subheading">{{ dashboard.motivation.motivational.headline }} &mdash; {{ dashboard.motivation.motivational.message }}</p>
+            </div>
+        </div>
+        <a class="status-pill status-pill-link" href="{{ url_for('motivation.motivation_page') }}">View All &amp; Goals</a>
+    </div>
+
+    <div class="dashboard-ach-stats">
+        <div class="ach-mini-stat">
+            <span class="stat-title">Total Points</span>
+            <strong class="ach-mini-val">{{ dashboard.motivation.points.total }} pts</strong>
+        </div>
+        <div class="ach-mini-stat">
+            <span class="stat-title">Daily Study Streak</span>
+            <strong class="ach-mini-val">{{ dashboard.motivation.streak.current }} day(s)</strong>
+        </div>
+        <div class="ach-mini-stat">
+            <span class="stat-title">Weekly Goals</span>
+            <strong class="ach-mini-val">{{ dashboard.motivation.goals.goals_met_count }} / 3 met</strong>
+        </div>
+        <div class="ach-mini-stat">
+            <span class="stat-title">Badges Unlocked</span>
+            <strong class="ach-mini-val">{{ dashboard.motivation.unlocked_count }} / {{ dashboard.motivation.total_badges }}</strong>
+        </div>
+    </div>
+
+    <div class="dashboard-badge-strip">
+        {% for badge in dashboard.motivation.badges %}
+            <div class="badge-chip {% if badge.unlocked %}is-unlocked{% else %}is-locked{% endif %}" title="{{ badge.description }}">
+                <span class="badge-chip-status">{{ "Unlocked" if badge.unlocked else "Locked" }}</span>
+                <strong class="badge-chip-title">{{ badge.title }}</strong>
+                <span class="badge-chip-cat">{{ badge.category }}</span>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% include "components/task_modal.html" %}
+<script type="application/json" id="weeklyStudyChartData">{{ dashboard.weekly_chart | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+{% endblock %}

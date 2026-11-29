@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="intro-with-art">
+        <img
+            class="intro-illustration"
+            src="{{ url_for('static', filename='images/edu-clock-calendar-3d.jpg') }}"
+            alt="3D spaced repetition schedule"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/graduation-exams.svg') }}';"
+        >
+        <div class="page-intro-text">
+            <h2 class="page-intro-title">Revision Manager (1-Day, 3-Day, 7-Day)</h2>
+            <p class="page-intro-subtitle">
+                Lock in long-term retention with automatic spaced-repetition reviews scheduled at +1 day, +3 days, and +7 days.
+            </p>
+        </div>
+    </div>
+    <div class="view-tabs" role="tablist" aria-label="Revision Status Filter">
+        <button type="button" class="view-tab active" data-rev-filter="all">All</button>
+        <button type="button" class="view-tab" data-rev-filter="pending">Pending</button>
+        <button type="button" class="view-tab" data-rev-filter="completed">Completed</button>
+    </div>
+</section>
+
+<div id="revisionsFeedback" class="form-alert" hidden></div>
+
+<section class="card animate-in">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Schedule Spaced Revisions (+1d, +3d, +7d)</h3>
+            <p class="card-subheading">Enter a topic you studied to generate its 1-day, 3-day, and 7-day revision dates</p>
+        </div>
+    </div>
+    <form id="addRevisionForm" class="inline-form-grid" novalidate>
+        <div class="form-field">
+            <label for="revTopicInput">Topic Studied</label>
+            <input type="text" id="revTopicInput" placeholder="e.g., Virtual Memory & Paging" required>
+        </div>
+        <div class="form-field">
+            <label for="revSubjectInput">Subject</label>
+            <input type="text" id="revSubjectInput" placeholder="e.g., OS" required>
+        </div>
+        <div class="form-field">
+            <label for="revStudiedDate">Studied Date</label>
+            <input type="date" id="revStudiedDate" value="{{ today_iso }}" required>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-surface">Schedule 1d / 3d / 7d</button>
+        </div>
+    </form>
+</section>
+
+<section class="card animate-in">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Scheduled Revisions</h3>
+            <p class="card-subheading">Track completed and due spaced-repetition reviews</p>
+        </div>
+        <span class="status-pill" id="revisionsCountBadge">{{ revisions | length }} items</span>
+    </div>
+    <div id="revisionsListContainer" class="history-list"></div>
+</section>
+
+<script type="application/json" id="initialRevisionsData">{{ revisions | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/academics.js') }}"></script>
+{% endblock %}

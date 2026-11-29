@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="Smart Student Buddy logo">
+  <rect width="48" height="48" rx="12" fill="#4F46E5"/>
+  <path d="M24 12L9 19.5L24 27L39 19.5L24 12Z" fill="#FFFFFF"/>
+  <path d="M14 23.5V31.5C14 34.5 18.5 37 24 37C29.5 37 34 34.5 34 31.5V23.5L24 28.5L14 23.5Z" fill="#C7D2FE"/>
+  <circle cx="37" cy="29" r="2.2" fill="#A5B4FC"/>
+  <path d="M37 20.5V27" stroke="#E0E7FF" stroke-width="2" stroke-linecap="round"/>
+</svg>

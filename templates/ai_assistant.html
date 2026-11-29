@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import stat_card %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="intro-with-art">
+        <img
+            class="intro-illustration"
+            src="{{ url_for('static', filename='images/edu-ai-learning.jpg') }}"
+            alt="AI learning and study assistant"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/ai-learning.svg') }}';"
+        >
+        <div class="page-intro-text">
+            <h2 class="page-intro-title">AI Study Assistant</h2>
+            <p class="page-intro-subtitle">
+                Powered on the Flask backend using your live SQLite tasks, deadlines, available hours, and study history. API keys stay strictly on the server.
+            </p>
+        </div>
+    </div>
+    <span class="status-pill {% if ai_status.configured %}status-pill-success{% else %}status-pill-warning{% endif %}">
+        {{ "Gemini Backend Ready (" ~ ai_status.model ~ ")" if ai_status.configured else "Offline Fallback Mode (Set GEMINI_API_KEY)" }}
+    </span>
+</section>
+
+<section class="stats-grid animate-in" aria-label="Live Context Passed to AI">
+    {{ stat_card(
+        title="Pending Tasks",
+        value=context_summary.pending_count,
+        meta=context_summary.overdue_count ~ " overdue right now",
+        icon_name="tasks",
+        tone="warning"
+    ) }}
+    {{ stat_card(
+        title="Upcoming Deadlines",
+        value=context_summary.deadlines_count,
+        meta="Exams, assignments & task due dates",
+        icon_name="exams",
+        tone="primary"
+    ) }}
+    {{ stat_card(
+        title="Today's Study",
+        value=context_summary.today_study,
+        meta="Active Focus Room hours today",
+        icon_name="focus",
+        tone="success"
+    ) }}
+    {{ stat_card(
+        title="Gemini Engine",
+        value="Configured" if ai_status.configured else "Fallback",
+        meta=ai_status.message,
+        icon_name="ai",
+        tone="accent"
+    ) }}
+</section>
+
+<section class="ai-layout-grid">
+    <!-- Controls & Quick AI Features -->
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Ask &amp; Generate Plans</h3>
+                <p class="card-subheading">Choose your available study hours or trigger any AI planning tool</p>
+            </div>
+        </div>
+
+        <div class="ai-inputs-row">
+            <div class="form-field">
+                <label for="aiAvailableHours">Available Study Hours</label>
+                <input type="number" id="aiAvailableHours" min="0.5" max="16" step="0.5" value="3">
+            </div>
+
+            <div class="form-field">
+                <label for="aiTargetTaskSelect">Task to Divide (Optional)</label>
+                <select id="aiTargetTaskSelect">
+                    <option value="">Auto-pick / None</option>
+                    {% for task in pending_tasks %}
+                        <option value="{{ task.id }}">{{ task.title }} ({{ task.subject }}, {{ task.duration_hours }}h)</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <form id="aiChatForm" class="ai-chat-form" novalidate>
+            <div class="form-field">
+                <label for="aiPromptInput">Ask AI Study Buddy</label>
+                <div class="ai-prompt-bar">
+                    <input type="text" id="aiPromptInput" placeholder="e.g., What should I study now?">
+                    <button type="submit" class="btn btn-surface" id="aiSendBtn">Ask AI</button>
+                </div>
+            </div>
+        </form>
+
+        <div id="aiFormFeedback" class="form-alert" hidden></div>
+
+        <div class="ai-quick-section">
+            <p class="nav-section-label" style="margin: 0 0 0.5rem;">Quick Study Tools (10 Features)</p>
+            <div class="ai-quick-grid">
+                <button type="button" class="ai-action-chip" data-ai-feature="next_task" data-ai-prompt="What should I study now?">What should I study now?</button>
+                <button type="button" class="ai-action-chip" data-ai-feature="daily_timetable">AI Daily Timetable</button>
+                <button type="button" class="ai-action-chip" data-ai-feature="weekly_timetable">AI Weekly Timetable</button>
+                <button type="button" class="ai-action-chip" data-ai-feature="unfinished_analysis">Analyze Unfinished Tasks</button>
+                <button type="button" class="ai-action-chip" data-ai-feature="reschedule">Suggest Rescheduling</button>
+                <button type="button" class="ai-action-chip" data-ai-feature="divide_task">Divide Large Task</button>
+                <button type="button" class="ai-action-chip" data-ai-feature="revision">Recommend Revision</button>
+                <button type="button" class="ai-action-chip" data-ai-feature="exam_prep">Exam Prep Schedule</button>
+                <button type="button" class="ai-action-chip" data-ai-feature="weekly_productivity">Analyze Weekly Productivity</button>
+                <button type="button" class="ai-action-chip" data-ai-feature="personalized_tips">Personalized Suggestions</button>
+            </div>
+        </div>
+    </article>
+
+    <!-- AI Output & Saved Conversation History -->
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Assistant Responses</h3>
+                <p class="card-subheading">Saved in SQLite so your recommendations persist across refreshes</p>
+            </div>
+            <button type="button" class="btn-icon btn-icon-danger" id="clearAiHistoryBtn">Clear History</button>
+        </div>
+
+        <div id="aiLoadingIndicator" class="ai-loading-pill" hidden>
+            Analyzing your tasks, deadlines, and study history...
+        </div>
+
+        <div id="aiConversationContainer" class="ai-history-list"></div>
+    </article>
+</section>
+
+<script type="application/json" id="initialAiHistory">{{ history | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ai_assistant.js') }}"></script>
+{% endblock %}

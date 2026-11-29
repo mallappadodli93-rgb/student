@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import empty_state %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="intro-with-art">
+        <img
+            class="intro-illustration"
+            src="{{ url_for('static', filename='images/edu-clock-calendar-3d.jpg') }}"
+            alt="3D clock, calendar, books and graduation cap"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/timetable-illustration.svg') }}';"
+        >
+        <div class="page-intro-text">
+            <h2 class="page-intro-title">Smart Timetable &amp; Study Scheduler</h2>
+            <p class="page-intro-subtitle">
+                Switch between Daily, Weekly, and Calendar views, drag and drop tasks to reschedule, or auto-generate a conflict-free timetable with reserved breaks.
+            </p>
+        </div>
+    </div>
+    <div class="intro-actions-row">
+        <button type="button" class="btn btn-secondary" id="toggleSmartSchedulerBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+            </svg>
+            <span>Smart Scheduler</span>
+        </button>
+        <button type="button" class="btn btn-surface" id="timetableAddTaskBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Add Task</span>
+        </button>
+    </div>
+</section>
+
+<div id="timetableFeedback" class="form-alert" hidden></div>
+
+<div id="timetableConflictBanner" class="form-alert" {% if not timetable.conflicts %}hidden{% endif %}>
+    <strong>Schedule Overlap Detected:</strong>
+    <span id="timetableConflictText">
+        {% if timetable.conflicts %}{{ timetable.conflicts[0].message }}{% endif %}
+    </span>
+</div>
+
+<!-- Smart Schedule Generator Panel -->
+<section class="card smart-scheduler-card animate-in" id="smartSchedulerSection" hidden>
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Smart Schedule Generator</h3>
+            <p class="card-subheading">Automatically arrange study blocks by priority with reserved breaks and zero overlaps.</p>
+        </div>
+        <button type="button" class="btn-icon" id="closeSmartSchedulerBtn">Hide</button>
+    </div>
+
+    <form id="smartScheduleForm" class="smart-schedule-form" novalidate>
+        <div id="smartScheduleError" class="form-alert" hidden></div>
+
+        <div class="smart-config-grid">
+            <div class="form-field">
+                <label for="schedDateInput">Target Date</label>
+                <input type="date" id="schedDateInput" value="{{ timetable.selected_date }}" required>
+            </div>
+            <div class="form-field">
+                <label for="schedHoursInput">Available Study Hours</label>
+                <input type="number" id="schedHoursInput" min="0.5" max="16" step="0.5" value="4" required>
+            </div>
+            <div class="form-field">
+                <label for="schedWindowStart">Day Window Start</label>
+                <input type="time" id="schedWindowStart" value="08:00" required>
+            </div>
+            <div class="form-field">
+                <label for="schedWindowEnd">Day Window End</label>
+                <input type="time" id="schedWindowEnd" value="22:00" required>
+            </div>
+            <div class="form-field">
+                <label for="schedSessionMins">Study Block (mins)</label>
+                <select id="schedSessionMins">
+                    <option value="30">30 mins</option>
+                    <option value="45">45 mins</option>
+                    <option value="60" selected>60 mins</option>
+                    <option value="90">90 mins</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="schedBreakMins">Reserved Break (mins)</label>
+                <select id="schedBreakMins">
+                    <option value="0">No break</option>
+                    <option value="10">10 mins</option>
+                    <option value="15" selected>15 mins</option>
+                    <option value="20">20 mins</option>
+                    <option value="30">30 mins</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="smart-subjects-block">
+            <div class="smart-subjects-header">
+                <div>
+                    <h4>Subjects &amp; Priorities</h4>
+                    <p>Higher-priority subjects receive earlier slots and greater study time allocation.</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="addSubjectRowBtn">+ Add Subject</button>
+            </div>
+
+            <div id="smartSubjectsList" class="smart-subjects-list"></div>
+        </div>
+
+        <div class="smart-scheduler-footer">
+            <label class="checkbox-inline">
+                <input type="checkbox" id="schedOverwriteCheckbox">
+                <span>Replace existing schedule on this date (asks for confirmation first)</span>
+            </label>
+            <button type="submit" class="btn btn-surface" id="generateScheduleBtn">Generate Timetable</button>
+        </div>
+    </form>
+</section>
+
+<!-- View Switcher & Date Navigation -->
+<section class="card timetable-toolbar animate-in" aria-label="Timetable View Controls">
+    <div class="view-tabs" role="tablist" aria-label="Timetable Views">
+        <button type="button" class="view-tab active" data-view="daily" role="tab" aria-selected="true">Daily</button>
+        <button type="button" class="view-tab" data-view="weekly" role="tab" aria-selected="false">Weekly</button>
+        <button type="button" class="view-tab" data-view="calendar" role="tab" aria-selected="false">Calendar</button>
+    </div>
+
+    <div class="date-nav-group">
+        <button type="button" class="btn-icon" id="navPrevBtn" title="Previous">&larr; Prev</button>
+        <button type="button" class="btn-icon" id="navTodayBtn">Today</button>
+        <button type="button" class="btn-icon" id="navNextBtn" title="Next">Next &rarr;</button>
+        <input type="date" id="timetableDatePicker" value="{{ timetable.selected_date }}" aria-label="Select timetable date">
+    </div>
+
+    <div class="priority-legend" aria-label="Priority Color Legend">
+        <span class="legend-chip legend-high">High</span>
+        <span class="legend-chip legend-medium">Medium</span>
+        <span class="legend-chip legend-low">Low</span>
+        <span class="legend-chip legend-break">Break</span>
+    </div>
+</section>
+
+<!-- Daily Timetable View -->
+<section class="card timetable-view-panel animate-in" id="dailyViewPanel">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading" id="dailyHeading">{{ timetable.selected_label }}</h3>
+            <p class="card-subheading">Drag any task onto an hour row below to reschedule it on this day.</p>
+        </div>
+        <span class="status-pill" id="dailyCountBadge">{{ timetable.daily_tasks | length }} task(s)</span>
+    </div>
+    <div id="dailyTimelineGrid" class="daily-timeline-grid"></div>
+</section>
+
+<!-- Weekly Timetable View -->
+<section class="card timetable-view-panel animate-in" id="weeklyViewPanel" hidden>
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading" id="weeklyHeading">Week of {{ timetable.week_label }}</h3>
+            <p class="card-subheading">Drag and drop tasks across weekday columns to reschedule dates without overlaps.</p>
+        </div>
+    </div>
+    <div id="weeklyGrid" class="weekly-grid"></div>
+</section>
+
+<!-- Calendar Month View -->
+<section class="card timetable-view-panel animate-in" id="calendarViewPanel" hidden>
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading" id="calendarHeading">{{ timetable.month_label }}</h3>
+            <p class="card-subheading">Click a date to inspect its daily schedule, or drag a task chip onto another date.</p>
+        </div>
+    </div>
+    <div id="calendarGrid" class="calendar-grid"></div>
+</section>
+
+<!-- Upcoming & Unfinished Tasks Panels -->
+<section class="dashboard-split-grid">
+    <article class="card list-card animate-in" id="upcomingTasksPanel">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Upcoming Scheduled Tasks</h3>
+                <p class="card-subheading">Chronological queue from today onward</p>
+            </div>
+            <span class="status-pill" id="upcomingTasksCount">{{ timetable.upcoming_tasks | length }}</span>
+        </div>
+        <div id="upcomingTasksBody"></div>
+    </article>
+
+    <article class="card list-card animate-in" id="unfinishedTasksPanel">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Unfinished Tasks</h3>
+                <p class="card-subheading">All incomplete tasks across dates (mark done or reschedule)</p>
+            </div>
+            <span class="status-pill status-pill-warning" id="unfinishedTasksCount">{{ timetable.unfinished_tasks | length }}</span>
+        </div>
+        <div id="unfinishedTasksBody"></div>
+    </article>
+</section>
+
+<!-- Overwrite Confirmation Modal -->
+<div class="modal-backdrop" id="overwriteConfirmBackdrop" hidden aria-hidden="true">
+    <div class="modal-dialog card modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="overwriteConfirmTitle">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title" id="overwriteConfirmTitle">Confirm Schedule Replacement</h2>
+                <p class="modal-subtitle">Existing tasks and breaks will be replaced only after you confirm.</p>
+            </div>
+            <button type="button" class="modal-close" id="overwriteConfirmClose" aria-label="Close">&times;</button>
+        </div>
+        <p id="overwriteConfirmMessage" class="confirm-body-text"></p>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="overwriteCancelBtn">Keep Existing</button>
+            <button type="button" class="btn btn-danger-solid" id="overwriteProceedBtn">Yes, Replace Schedule</button>
+        </div>
+    </div>
+</div>
+
+{% include "components/task_modal.html" %}
+<script type="application/json" id="initialTimetableData">{{ timetable | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+<script src="{{ url_for('static', filename='js/timetable.js') }}"></script>
+{% endblock %}

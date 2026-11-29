@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import stat_card, empty_state %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="intro-with-art">
+        <img
+            class="intro-illustration"
+            src="{{ url_for('static', filename='images/edu-books-coding.jpg') }}"
+            alt="Books and study tasks"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/books-notes.svg') }}';"
+        >
+        <div class="page-intro-text">
+            <h2 class="page-intro-title">My Tasks &amp; Study Schedule</h2>
+            <p class="page-intro-subtitle">
+                Create, edit, prioritize, and track study tasks chronologically with built-in time overlap protection.
+            </p>
+        </div>
+    </div>
+    <button type="button" class="btn btn-surface" id="openAddTaskBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Add New Task</span>
+    </button>
+</section>
+
+<section class="stats-grid tasks-summary-grid" aria-label="Task Summary">
+    {{ stat_card(
+        title="Total Tasks",
+        value=summary.total,
+        meta="All scheduled tasks in SQLite",
+        icon_name="assignments",
+        tone="primary",
+        value_id="summaryTotalCount"
+    ) }}
+    {{ stat_card(
+        title="Completed Tasks",
+        value=summary.completed,
+        meta="Marked as done",
+        icon_name="tasks",
+        tone="success",
+        value_id="summaryCompletedCount"
+    ) }}
+    {{ stat_card(
+        title="Pending Tasks",
+        value=summary.pending,
+        meta="Remaining in your queue",
+        icon_name="focus",
+        tone="warning",
+        value_id="summaryPendingCount"
+    ) }}
+</section>
+
+<section class="card filters-card animate-in" aria-label="Search and Filter Tasks">
+    <div class="filters-grid">
+        <div class="filter-field filter-search">
+            <label for="taskSearchInput">Search</label>
+            <input type="search" id="taskSearchInput" placeholder="Search title, subject, or description...">
+        </div>
+        <div class="filter-field">
+            <label for="taskStatusFilter">Status</label>
+            <select id="taskStatusFilter">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="completed">Completed</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="taskPriorityFilter">Priority</label>
+            <select id="taskPriorityFilter">
+                <option value="all">All Priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="taskDateFilter">Date</label>
+            <input type="date" id="taskDateFilter">
+        </div>
+        <div class="filter-actions">
+            <button type="button" class="btn btn-secondary" id="clearFiltersBtn">Reset</button>
+        </div>
+    </div>
+</section>
+
+<section class="card tasks-board-card animate-in" aria-label="Chronological Task List">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Scheduled Tasks</h3>
+            <p class="card-subheading">Ordered chronologically by date, start time, and end time</p>
+        </div>
+        <span class="status-pill" id="tasksVisibleCount">{{ tasks | length }} shown</span>
+    </div>
+
+    <div id="tasksFeedback" class="form-alert" hidden></div>
+
+    <div id="tasksListContainer" class="tasks-list-container">
+        {% if tasks %}
+            {% for task in tasks %}
+                <article class="task-item {% if task.is_completed %}is-completed{% endif %}" data-task-id="{{ task.id }}">
+                    <div class="task-item-left">
+                        <button
+                            type="button"
+                            class="task-check-btn {% if task.is_completed %}checked{% endif %}"
+                            data-action="toggle"
+                            data-task-id="{{ task.id }}"
+                            aria-label="{{ 'Mark as pending' if task.is_completed else 'Mark as completed' }}"
+                            title="{{ 'Mark as pending' if task.is_completed else 'Mark as completed' }}"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </button>
+
+                        <div class="task-item-body">
+                            <div class="task-title-row">
+                                <h4 class="task-title">{{ task.title }}</h4>
+                                <span class="subject-chip">{{ task.subject }}</span>
+                                <span class="priority-badge priority-{{ task.priority | lower }}">{{ task.priority }}</span>
+                                {% if task.is_completed %}
+                                    <span class="status-pill status-pill-success">Completed</span>
+                                {% endif %}
+                            </div>
+
+                            {% if task.description %}
+                                <p class="task-desc">{{ task.description }}</p>
+                            {% endif %}
+
+                            <div class="task-meta-row">
+                                <span class="task-meta-item">Date: <strong>{{ task.task_date }}</strong></span>
+                                <span class="task-meta-item">Time: <strong>{{ task.start_time }} &ndash; {{ task.end_time }}</strong> ({{ task.duration_hours }}h)</span>
+                                {% if task.deadline %}
+                                    <span class="task-meta-item task-deadline">Deadline: <strong>{{ task.deadline }}</strong></span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="task-item-actions">
+                        <button type="button" class="btn-icon" data-action="edit" data-task-id="{{ task.id }}" title="Edit task">Edit</button>
+                        <button type="button" class="btn-icon btn-icon-danger" data-action="delete" data-task-id="{{ task.id }}" title="Delete task">Delete</button>
+                    </div>
+                </article>
+            {% endfor %}
+        {% else %}
+            {{ empty_state(
+                title="No tasks found",
+                description="Click 'Add New Task' to create your first study task with date, time range, priority, and deadline.",
+                icon_name="tasks"
+            ) }}
+        {% endif %}
+    </div>
+</section>
+
+{% include "components/task_modal.html" %}
+<script type="application/json" id="initialTasksData">{{ tasks | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+{% endblock %}

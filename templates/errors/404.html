@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card error-card">
+    <p class="error-code">404</p>
+    <h2>Page Not Found</h2>
+    <p class="card-meta">
+        The page you requested does not exist or has been moved.
+    </p>
+    <a class="btn btn-surface" href="{{ url_for('index') }}">Back to Dashboard</a>
+</section>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% from "components/macros.html" import stat_card %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="intro-with-art">
+        <img
+            class="intro-illustration"
+            src="{{ url_for('static', filename='images/edu-clock-calendar-3d.jpg') }}"
+            alt="3D focus timer and study schedule"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/focus-studying.svg') }}';"
+        >
+        <div class="page-intro-text">
+            <h2 class="page-intro-title">Focus Room</h2>
+            <p class="page-intro-subtitle">
+                Stay locked into deep study sessions. Every start, pause, resume, and end timestamp is saved in SQLite so your timer survives page refreshes and only counts active study time.
+            </p>
+        </div>
+    </div>
+    <a href="{{ url_for('focus.breaks_page') }}" class="btn btn-secondary">Open Break Manager</a>
+</section>
+
+<div id="focusFeedback" class="form-alert" hidden></div>
+
+<!-- Automatic Break Suggestion Banner -->
+<section class="card break-suggestion-card animate-in" id="breakSuggestionCard" hidden>
+    <div class="break-suggestion-header">
+        <div>
+            <span class="eyebrow-badge suggestion-badge">Automatic Break Suggested</span>
+            <h3 class="card-heading" id="breakSuggestionTitle">Time for a Short Break</h3>
+            <p class="card-subheading" id="breakSuggestionReason"></p>
+        </div>
+        <button type="button" class="btn-icon" id="dismissSuggestionBtn" aria-label="Dismiss break suggestion">&times;</button>
+    </div>
+
+    <ul class="wellness-tip-list" id="breakSuggestionReminders"></ul>
+
+    <div class="break-suggestion-actions">
+        <button type="button" class="btn btn-surface" id="acceptSuggestedBreakBtn">Start Suggested Break</button>
+        <a href="{{ url_for('focus.breaks_page') }}" class="btn btn-secondary">Go to Break Manager</a>
+    </div>
+</section>
+
+<section class="focus-layout-grid">
+    <!-- Main Focus Timer Card -->
+    <article class="card timer-hero-card animate-in">
+        <div class="timer-top-row">
+            <span class="status-pill status-pill-info" id="focusStatusBadge">Ready</span>
+            <span class="timer-mode-meta" id="focusActiveMeta">Select a preset or custom duration</span>
+        </div>
+
+        <div class="timer-presets" role="group" aria-label="Study Session Presets">
+            <button type="button" class="preset-btn active" data-preset-minutes="25" data-preset-label="25 min Pomodoro">
+                <strong>25 min</strong>
+                <span>Pomodoro</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset-minutes="50" data-preset-label="50 min Deep Work">
+                <strong>50 min</strong>
+                <span>Deep Work</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset-minutes="custom" data-preset-label="Custom Timer">
+                <strong>Custom</strong>
+                <span>1–180 min</span>
+            </button>
+        </div>
+
+        <div class="timer-config-row">
+            <div class="form-field">
+                <label for="focusSubjectInput">Study Subject / Topic</label>
+                <input type="text" id="focusSubjectInput" maxlength="80" value="General Study" placeholder="e.g., Data Structures">
+            </div>
+            <div class="form-field" id="customMinutesWrap" hidden>
+                <label for="focusCustomMinutes">Custom Minutes</label>
+                <input type="number" id="focusCustomMinutes" min="1" max="180" step="1" value="35">
+            </div>
+        </div>
+
+        <div class="countdown-stage">
+            <div class="countdown-clock" id="focusCountdownDisplay" aria-live="polite">25:00</div>
+            <div class="progress-track timer-progress-track">
+                <div class="progress-fill" id="focusProgressBar" style="width: 0%;"></div>
+            </div>
+            <p class="timer-timestamp-note" id="focusTimestampNote">
+                Active study time is calculated from saved start, pause, and resume timestamps.
+            </p>
+        </div>
+
+        <div class="timer-controls">
+            <button type="button" class="btn btn-surface" id="focusStartBtn">Start Session</button>
+            <button type="button" class="btn btn-secondary" id="focusPauseBtn" hidden>Pause</button>
+            <button type="button" class="btn btn-surface" id="focusResumeBtn" hidden>Resume</button>
+            <button type="button" class="btn btn-secondary" id="focusFinishBtn" hidden>Finish &amp; Save</button>
+            <button type="button" class="btn btn-icon-danger btn-secondary" id="focusResetBtn" hidden>Reset</button>
+        </div>
+    </article>
+
+    <!-- Right Column: Live Break Widget + Today's Focus Stats -->
+    <div class="focus-side-stack">
+        <article class="card animate-in" id="focusMiniBreakCard">
+            <div class="card-header">
+                <div>
+                    <h3 class="card-heading">Break Status</h3>
+                    <p class="card-subheading">Break time is excluded from study hours</p>
+                </div>
+                <a href="{{ url_for('focus.breaks_page') }}" class="status-pill status-pill-link">Break Manager</a>
+            </div>
+            <div id="focusMiniBreakBody">
+                <p class="empty-inline-note">No break running. Take 5, 10, or 15 minute breaks after sessions.</p>
+            </div>
+        </article>
+
+        <section class="focus-mini-stats" aria-label="Today's Focus Metrics">
+            {{ stat_card(
+                title="Active Study Today",
+                value=focus_state.today_summary.active_minutes ~ " min",
+                meta=focus_state.today_summary.active_hours ~ " hrs (pauses & breaks excluded)",
+                icon_name="focus",
+                tone="primary",
+                value_id="focusTodayMinutesVal"
+            ) }}
+            {{ stat_card(
+                title="Completed Sessions",
+                value=focus_state.today_summary.completed_sessions,
+                meta="Saved in SQLite session history",
+                icon_name="tasks",
+                tone="success",
+                value_id="focusTodayCountVal"
+            ) }}
+        </section>
+    </div>
+</section>
+
+<!-- Session History -->
+<section class="card animate-in" aria-label="Study Session History">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Study Session History</h3>
+            <p class="card-subheading">Recorded start, pause/resume, end timestamps, and net active study duration</p>
+        </div>
+        <span class="status-pill" id="focusHistoryCount">{{ focus_state.focus_history | length }} sessions</span>
+    </div>
+
+    <div id="focusHistoryContainer" class="history-list"></div>
+</section>
+
+<script type="application/json" id="initialFocusState">{{ focus_state | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/focus.js') }}"></script>
+{% endblock %}

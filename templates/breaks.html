@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="intro-with-art">
+        <img
+            class="intro-illustration"
+            src="{{ url_for('static', filename='images/break-wellness.svg') }}"
+            alt="Hydration and stretching wellness"
+            onerror="this.style.display='none'"
+        >
+        <div class="page-intro-text">
+            <h2 class="page-intro-title">Break Manager &amp; Wellness Reminders</h2>
+            <p class="page-intro-subtitle">
+                Recharge with structured 5, 10, or 15 minute breaks, live countdown restoration, and water &amp; stretching reminders. Break time is never added to active study hours.
+            </p>
+        </div>
+    </div>
+    <a href="{{ url_for('focus.focus_page') }}" class="btn btn-secondary">Back to Focus Room</a>
+</section>
+
+<div id="breakFeedback" class="form-alert" hidden></div>
+
+<section class="focus-layout-grid">
+    <!-- Break Countdown Card -->
+    <article class="card timer-hero-card animate-in">
+        <div class="timer-top-row">
+            <span class="status-pill status-pill-info" id="breakStatusBadge">Ready</span>
+            <span class="timer-mode-meta" id="breakActiveMeta">Choose a break length to begin</span>
+        </div>
+
+        <div class="timer-presets" role="group" aria-label="Break Presets">
+            <button type="button" class="break-preset-btn active" data-break-minutes="5" data-break-label="Short Break (5 min)">
+                <strong>5 min</strong>
+                <span>Short Break</span>
+            </button>
+            <button type="button" class="break-preset-btn" data-break-minutes="10" data-break-label="Standard Break (10 min)">
+                <strong>10 min</strong>
+                <span>Standard Break</span>
+            </button>
+            <button type="button" class="break-preset-btn" data-break-minutes="15" data-break-label="Long Break (15 min)">
+                <strong>15 min</strong>
+                <span>Long Break</span>
+            </button>
+        </div>
+
+        <div class="countdown-stage">
+            <div class="countdown-clock" id="breakCountdownDisplay" aria-live="polite">05:00</div>
+            <div class="progress-track timer-progress-track">
+                <div class="progress-fill" id="breakProgressBar" style="width: 0%;"></div>
+            </div>
+            <p class="timer-timestamp-note" id="breakTimestampNote">
+                Break countdown restores from SQLite timestamps if you refresh the page.
+            </p>
+        </div>
+
+        <div class="timer-controls">
+            <button type="button" class="btn btn-surface" id="breakStartBtn">Start Break</button>
+            <button type="button" class="btn btn-secondary" id="breakPauseBtn" hidden>Pause</button>
+            <button type="button" class="btn btn-surface" id="breakResumeBtn" hidden>Resume</button>
+            <button type="button" class="btn btn-secondary" id="breakCompleteBtn" hidden>End Break</button>
+            <button type="button" class="btn btn-secondary" id="breakResetBtn" hidden>Reset</button>
+        </div>
+    </article>
+
+    <!-- Water & Stretching Reminders -->
+    <article class="card wellness-card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Water &amp; Stretching Reminders</h3>
+                <p class="card-subheading">Quick physical reset checklist for your break</p>
+            </div>
+            <span class="status-pill status-pill-success">Wellness</span>
+        </div>
+
+        <div class="wellness-checklist" id="wellnessChecklist">
+            <label class="wellness-item">
+                <input type="checkbox" id="wellnessHydrationCheck" disabled>
+                <div>
+                    <strong>Drink Water (250 ml)</strong>
+                    <p>Rehydrate your brain to maintain focus and prevent study fatigue.</p>
+                </div>
+            </label>
+
+            <label class="wellness-item">
+                <input type="checkbox" id="wellnessStretchCheck" disabled>
+                <div>
+                    <strong>Stretch Neck, Shoulders &amp; Back (45s)</strong>
+                    <p>Stand up, roll shoulders backward 10 times, and gently stretch your upper back.</p>
+                </div>
+            </label>
+        </div>
+
+        <div class="wellness-guide-box">
+            <h4>20-20-20 Eye Care Tip</h4>
+            <p>Every 20 minutes of screen study, look at something 20 feet away for at least 20 seconds.</p>
+        </div>
+    </article>
+</section>
+
+<!-- Break History -->
+<section class="card animate-in" aria-label="Break History">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Break History</h3>
+            <p class="card-subheading">Saved break records and wellness check-ins</p>
+        </div>
+        <span class="status-pill" id="breakHistoryCount">{{ focus_state.break_history | length }} breaks</span>
+    </div>
+    <div id="breakHistoryContainer" class="history-list"></div>
+</section>
+
+<script type="application/json" id="initialFocusState">{{ focus_state | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/focus.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="intro-with-art">
+        <img
+            class="intro-illustration"
+            src="{{ url_for('static', filename='images/edu-books-coding.jpg') }}"
+            alt="Assignments and coursework"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/books-notes.svg') }}';"
+        >
+        <div class="page-intro-text">
+            <h2 class="page-intro-title">Assignment Manager</h2>
+            <p class="page-intro-subtitle">
+                Manage assignments, track submission deadlines, and receive automatic deadline notifications from the reminder engine.
+            </p>
+        </div>
+    </div>
+    <div class="view-tabs" role="tablist" aria-label="Assignment Status Filter">
+        <button type="button" class="view-tab active" data-asg-filter="all">All</button>
+        <button type="button" class="view-tab" data-asg-filter="pending">Pending</button>
+        <button type="button" class="view-tab" data-asg-filter="completed">Completed</button>
+    </div>
+</section>
+
+<div id="assignmentsFeedback" class="form-alert" hidden></div>
+
+<section class="card animate-in">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Add Assignment</h3>
+            <p class="card-subheading">Pending assignments trigger reminders ahead of the submission deadline</p>
+        </div>
+    </div>
+    <form id="addAssignmentForm" class="form-grid" novalidate>
+        <div class="form-field">
+            <label for="asgTitleInput">Assignment Title</label>
+            <input type="text" id="asgTitleInput" placeholder="e.g., DBMS Normalization Report" required>
+        </div>
+        <div class="form-field">
+            <label for="asgSubjectInput">Subject</label>
+            <input type="text" id="asgSubjectInput" placeholder="e.g., Database Systems" required>
+        </div>
+        <div class="form-field">
+            <label for="asgDateInput">Submission Date</label>
+            <input type="date" id="asgDateInput" value="{{ today_iso }}" required>
+        </div>
+        <div class="form-field">
+            <label for="asgTimeInput">Submission Time</label>
+            <input type="time" id="asgTimeInput" value="23:59" required>
+        </div>
+        <div class="form-field form-field-full">
+            <label for="asgDescInput">Notes / Requirements (Optional)</label>
+            <input type="text" id="asgDescInput" placeholder="PDF upload instructions, rubric notes...">
+        </div>
+        <div class="form-field form-field-full" style="align-items: flex-end;">
+            <button type="submit" class="btn btn-surface">Save Assignment</button>
+        </div>
+    </form>
+</section>
+
+<section class="card animate-in">
+    <div class="card-header">
+        <div>
+            <h3 class="card-heading">Assignments</h3>
+            <p class="card-subheading">Ordered by status and submission deadline</p>
+        </div>
+        <span class="status-pill" id="assignmentsCountBadge">{{ assignments | length }} items</span>
+    </div>
+    <div id="assignmentsListContainer" class="history-list"></div>
+</section>
+
+<script type="application/json" id="initialAssignmentsData">{{ assignments | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/academics.js') }}"></script>
+{% endblock %}

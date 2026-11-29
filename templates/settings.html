@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="page-intro-text">
+        <h2 class="page-intro-title">System &amp; Workspace Settings</h2>
+        <p class="page-intro-subtitle">
+            Manage theme appearance, inspect SQLite &amp; Gemini backend status, and jump directly to notification or goal preferences.
+        </p>
+    </div>
+</section>
+
+<section class="dashboard-split-grid">
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Appearance &amp; Preferences</h3>
+                <p class="card-subheading">Theme preference persists locally in your browser</p>
+            </div>
+        </div>
+        <div class="progress-breakdown">
+            <div class="breakdown-row">
+                <span class="breakdown-label">Color Theme</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('themeToggle').click()">
+                    Toggle Light / Dark Mode
+                </button>
+            </div>
+            <div class="breakdown-row">
+                <span class="breakdown-label">Notification Sounds &amp; Intervals</span>
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('notifications.notifications_page') }}">Configure Notifications</a>
+            </div>
+            <div class="breakdown-row">
+                <span class="breakdown-label">Weekly Goals &amp; Leaderboard</span>
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('motivation.motivation_page') }}">Configure Goals</a>
+            </div>
+        </div>
+    </article>
+
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Backend Diagnostics</h3>
+                <p class="card-subheading">Live database and Gemini API status (API keys stay server-side)</p>
+            </div>
+        </div>
+        <div class="progress-breakdown">
+            <div class="breakdown-row">
+                <span class="breakdown-label">SQLite Database</span>
+                <span class="breakdown-value {% if db_ok %}text-success{% else %}text-danger{% endif %}">{{ db_message }}</span>
+            </div>
+            <div class="breakdown-row">
+                <span class="breakdown-label">Gemini AI Backend</span>
+                <span class="breakdown-value">{{ "Configured (" ~ ai_status.model ~ ")" if ai_status.configured else "Not Configured (Offline Fallback Active)" }}</span>
+            </div>
+            <div class="breakdown-row">
+                <span class="breakdown-label">Health Endpoint</span>
+                <a class="status-pill status-pill-link" href="{{ url_for('health_check') }}">View /health JSON</a>
+            </div>
+        </div>
+    </article>
+</section>
+{% endblock %}

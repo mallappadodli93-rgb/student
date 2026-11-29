@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-intro-card card animate-in">
+    <div class="intro-with-art">
+        <img
+            class="intro-illustration"
+            src="{{ url_for('static', filename='images/edu-books-coding.jpg') }}"
+            alt="Study notes and books"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/books-notes.svg') }}';"
+        >
+        <div class="page-intro-text">
+            <h2 class="page-intro-title">Notes Manager</h2>
+            <p class="page-intro-subtitle">
+                Create, edit, organize by subject, and search study notes persisted in SQLite.
+            </p>
+        </div>
+    </div>
+</section>
+
+<div id="notesFeedback" class="form-alert" hidden></div>
+
+<section class="dashboard-split-grid">
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading" id="noteFormHeading">Create Note</h3>
+                <p class="card-subheading">Keep concise summaries, formulas, and lecture takeaways</p>
+            </div>
+        </div>
+        <form id="noteForm" class="form-grid" novalidate>
+            <input type="hidden" id="noteIdField" value="">
+            <div class="form-field">
+                <label for="noteTitleInput">Note Title</label>
+                <input type="text" id="noteTitleInput" placeholder="e.g., Dijkstra Shortest Path" required>
+            </div>
+            <div class="form-field">
+                <label for="noteSubjectInput">Subject</label>
+                <input type="text" id="noteSubjectInput" placeholder="e.g., DSA" required>
+            </div>
+            <div class="form-field form-field-full">
+                <label for="noteContentInput">Note Content</label>
+                <textarea id="noteContentInput" rows="6" placeholder="Write key definitions, formulas, or revision cues..."></textarea>
+            </div>
+            <div class="form-field form-field-full" style="flex-direction: row; justify-content: flex-end; gap: 0.6rem;">
+                <button type="button" class="btn btn-secondary" id="noteCancelEditBtn" hidden>Cancel Edit</button>
+                <button type="submit" class="btn btn-surface" id="noteSubmitBtn">Save Note</button>
+            </div>
+        </form>
+    </article>
+
+    <article class="card animate-in">
+        <div class="card-header">
+            <div>
+                <h3 class="card-heading">Your Notes</h3>
+                <p class="card-subheading">Filter by subject or search by keyword</p>
+            </div>
+            <span class="status-pill" id="notesCountBadge">{{ notes_data.notes | length }} notes</span>
+        </div>
+
+        <div class="notes-filter-bar">
+            <input type="search" id="notesSearchInput" placeholder="Search notes...">
+            <select id="notesSubjectFilter">
+                <option value="all">All Subjects</option>
+                {% for subj in notes_data.subjects %}
+                    <option value="{{ subj }}">{{ subj }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="notesListContainer" class="history-list" style="margin-top: 0.85rem;"></div>
+    </article>
+</section>
+
+<script type="application/json" id="initialNotesData">{{ notes_data | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/academics.js') }}"></script>
+{% endblock %}

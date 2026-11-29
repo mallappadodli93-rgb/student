@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" fill="none" role="img" aria-label="Time management and smart timetable illustration">
+  <rect x="8" y="8" width="164" height="104" rx="18" fill="#4F46E5" fill-opacity="0.12" stroke="#818CF8" stroke-opacity="0.3"/>
+  <!-- Calendar Card -->
+  <rect x="22" y="24" width="84" height="74" rx="10" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5"/>
+  <rect x="22" y="24" width="84" height="20" rx="10" fill="#4F46E5"/>
+  <rect x="22" y="34" width="84" height="10" fill="#4F46E5"/>
+  <circle cx="38" cy="22" r="3" fill="#E0E7FF"/>
+  <circle cx="90" cy="22" r="3" fill="#E0E7FF"/>
+  <rect x="32" y="54" width="18" height="12" rx="3" fill="#EEF2FF"/>
+  <rect x="55" y="54" width="18" height="12" rx="3" fill="#DCFCE7"/>
+  <rect x="78" y="54" width="18" height="12" rx="3" fill="#FEF3C7"/>
+  <rect x="32" y="72" width="38" height="12" rx="3" fill="#E0E7FF"/>
+  <rect x="75" y="72" width="21" height="12" rx="3" fill="#FEE2E2"/>
+  <!-- Clock -->
+  <circle cx="134" cy="64" r="24" fill="#1E1B4B" stroke="#818CF8" stroke-width="2.5"/>
+  <circle cx="134" cy="64" r="18" fill="#312E81"/>
+  <path d="M134 53V64L142 69" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="134" cy="64" r="2.5" fill="#FBBF24"/>
+</svg>

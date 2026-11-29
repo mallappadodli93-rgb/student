@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" fill="none" role="img" aria-label="Productivity trophy and motivation illustration">
+  <rect x="8" y="8" width="164" height="104" rx="18" fill="#FBBF24" fill-opacity="0.14" stroke="#FBBF24" stroke-opacity="0.35"/>
+  <!-- Trophy -->
+  <path d="M64 32H116V56C116 70.3 104.3 82 90 82C75.7 82 64 70.3 64 56V32Z" fill="#FBBF24"/>
+  <path d="M64 38H50C50 52 56 60 64 60" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+  <path d="M116 38H130C130 52 124 60 116 60" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+  <rect x="84" y="82" width="12" height="12" fill="#D97706"/>
+  <rect x="68" y="92" width="44" height="8" rx="4" fill="#B45309"/>
+  <!-- Stars -->
+  <path d="M90 42L93 50L101 50L95 55L97 63L90 58L83 63L85 55L79 50L87 50L90 42Z" fill="#FFFFFF"/>
+  <circle cx="40" cy="30" r="5" fill="#818CF8"/>
+  <circle cx="142" cy="34" r="6" fill="#34D399"/>
+</svg>

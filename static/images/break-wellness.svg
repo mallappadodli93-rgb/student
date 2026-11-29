@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" fill="none" role="img" aria-label="Break wellness water and stretching illustration">
+  <rect x="8" y="8" width="164" height="104" rx="18" fill="#0EA5E9" fill-opacity="0.12" stroke="#38BDF8" stroke-opacity="0.3"/>
+  <!-- Water Glass -->
+  <path d="M38 34H74L69 90C68.6 93.4 65.8 96 62.4 96H49.6C46.2 96 43.4 93.4 43 90L38 34Z" fill="#E0F2FE" stroke="#0EA5E9" stroke-width="2.2"/>
+  <path d="M40.5 54H71.5L69 90C68.6 93.4 65.8 96 62.4 96H49.6C46.2 96 43.4 93.4 43 90L40.5 54Z" fill="#38BDF8" fill-opacity="0.72"/>
+  <!-- Leaf / Wellness -->
+  <path d="M104 88C104 60 126 36 154 36C154 64 132 88 104 88Z" fill="#34D399" fill-opacity="0.85"/>
+  <path d="M104 88C118 72 134 56 150 40" stroke="#065F46" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="102" cy="40" r="8" fill="#FBBF24" fill-opacity="0.85"/>
+</svg>
